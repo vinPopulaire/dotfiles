@@ -178,25 +178,14 @@
       :desc "Open calendar"
       "o c" #'calendar)
 
+;; Quick access to org documents
 (map! :leader
-      :prefix-map ("n n" . "open documents")
-      :desc "Open Brag document"
-      "b" #'(lambda () (interactive) (find-file "~/org/brag.org")))
-
-(map! :leader
-      :prefix-map ("n n" . "open documents")
-      :desc "Open todo document"
-      "t" #'(lambda () (interactive) (find-file "~/org/todo.org")))
-
-(map! :leader
-      :prefix-map ("n n" . "open documents")
-      :desc "Open notebook"
-      "n" #'(lambda () (interactive) (find-file "~/org/notebook.org")))
-
-(map! :leader
-      :prefix-map ("n n" . "open documents")
-      :desc "Open requests"
-      "r" #'(lambda () (interactive) (find-file "~/org/requests.org")))
+      (:prefix-map ("n n" . "open documents")
+       :desc "Open Brag document" "b" (lambda () (interactive) (find-file "~/org/brag.org"))
+       :desc "Open todo document" "t" (lambda () (interactive) (find-file "~/org/todo.org"))
+       :desc "Open notebook"      "n" (lambda () (interactive) (find-file "~/org/notebook.org"))
+       :desc "Open requests"      "r" (lambda () (interactive) (find-file "~/org/requests.org"))
+       :desc "Open scratch"       "s" (lambda () (interactive) (find-file "~/org/scratch.org"))))
 
 (map! :leader
       :desc "Open daily journal"
@@ -419,3 +408,18 @@ Also see `prot-window-delete-popup-frame'." command)
   ("q" nil "quit" :exit t))
 
 (map! :leader "w r" #'my-window-resize/body)
+
+(defun my/open-notes-popup ()
+  "Open my notes file in a bottom popup and select it."
+  (interactive)
+  (let ((popup-window (+popup-buffer (find-file-noselect "~/org/todo.org")
+                                     '((size . 0.3)
+                                       (side . bottom)
+                                       (slot . 1)
+                                       (vslot . -1)
+                                       (window-parameters (no-delete-other-windows . t))))))
+    (when popup-window
+      (select-window popup-window))))
+
+
+(map! "C-c n" #'my/open-notes-popup)
