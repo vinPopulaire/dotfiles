@@ -68,3 +68,5 @@
 ;;   :recipe (:host github :repo "copilot-emacs/copilot-chat" :files ("*.el" "dist")))
 
 (package! exec-path-from-shell)  ; For proper PATH handling
+
+(package! dap-mode)  ; debugger; no longer pulled in by `(lsp +dap)` flag

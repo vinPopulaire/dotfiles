@@ -221,36 +221,8 @@
 
 (map! :leader "d" nil) ; unbind top-level dape prefix
 
-(map! :map dap-mode-map
-      :leader
-      :prefix ("d" . "dap")
-      ;; basics
-      :desc "dap next"          "n" #'dap-next
-      :desc "dap step in"       "i" #'dap-step-in
-      :desc "dap step out"      "o" #'dap-step-out
-      :desc "dap continue"      "c" #'dap-continue
-      :desc "dap hydra"         "h" #'dap-hydra
-      :desc "dap debug restart" "r" #'dap-debug-restart
-      :desc "dap debug"         "d" #'dap-debug
-      :desc "dap repl"          "p" #'dap-ui-repl
-      :desc "dap debug last"    "l" #'dap-debug-last
-      :desc "dap debug recent"  "r" #'dap-debug-recent
-      :desc "dap disconnect"    "q" #'dap-disconnect
-      :desc "dap debug test"    "s" #'my/dap-python-test-at-point
-
-      ;; eval
-      :prefix ("de" . "Eval")
-      :desc "eval"                "e" #'dap-eval
-      :desc "eval region"         "r" #'dap-eval-region
-      :desc "eval thing at point" "s" #'dap-eval-thing-at-point
-      :desc "add expression"      "a" #'dap-ui-expressions-add
-      :desc "remove expression"   "d" #'dap-ui-expressions-remove
-
-      :prefix ("db" . "Breakpoint")
-      :desc "dap breakpoint toggle"      "b" #'dap-breakpoint-toggle
-      :desc "dap breakpoint condition"   "c" #'dap-breakpoint-condition
-      :desc "dap breakpoint hit count"   "h" #'dap-breakpoint-hit-condition
-      :desc "dap breakpoint log message" "l" #'dap-breakpoint-log-message)
+;; Load DAP mode configuration from separate file
+(load! "dap-config")
 
 (defun my/run-make-command (target)
   ;; Run 'make <target>' in the project root.
@@ -423,30 +395,6 @@ Also see `prot-window-delete-popup-frame'." command)
         "t s" #'mocha-test-at-point
         "t d" #'mocha-debug
         :desc "Activate node version" "a" #'nvm-use))
-
-(use-package! dap-mode
-  :after lsp-mode
-  :config
-  (dap-auto-configure-mode))
-
-(after! (:and dap-mode python)
-  (require 'dap-python)
-  (setq dap-python-debugger 'debugpy)
-
-  (defun my/dap-python-test-at-point ()
-    "Run unittest for the test under the cursor."
-    (interactive)
-    (let ((test-method (replace-regexp-in-string "\\." "::"(python-info-current-defun))))
-      (if test-method
-          (dap-debug
-           (list :type "python"
-                 :args (format "--color=yes %s::%s" (buffer-file-name) test-method)
-                 :cwd nil
-                 :module "pytest"
-                 :request "launch"
-                 :debugger 'debugpy
-                 :name (format "Python :: Test %s" test-method)))
-        (message "No test method found at point!")))))
 
 ;; accept completion from copilot and fallback to company
 (use-package! copilot
