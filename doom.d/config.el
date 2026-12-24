@@ -89,11 +89,17 @@
 ;;   (org-link-set-parameters "yt" #'make-youtube-link)
 ;; )
 
-(let ((path-from-shell (replace-regexp-in-string
-                        "[ \t\n]*$" ""
-                        (shell-command-to-string "$SHELL --login -c 'echo $PATH'"))))
-  (setenv "PATH" path-from-shell)
-  (setq exec-path (split-string path-from-shell path-separator)))
+;; Set PATH from shell (macOS specific - Doom already handles this, but keeping for explicitness)
+(when (featurep :system 'macos)
+  (setq exec-path-from-shell-variables '("PATH" "MANPATH"))
+  (exec-path-from-shell-initialize))
+
+;; Doom's fd/ripgrep detection (doom-fd-executable / doom-ripgrep-executable)
+;; runs before exec-path-from-shell-initialize fixes PATH on macOS GUI Emacs,
+;; so it caches nil and projectile silently falls back to plain `find`
+;; (which ignores .gitignore). Re-detect now that PATH is correct.
+(setq doom-fd-executable (or doom-fd-executable (executable-find "fd") (executable-find "fdfind"))
+      doom-ripgrep-executable (or doom-ripgrep-executable (executable-find "rg")))
 
 (use-package prettier)
 
@@ -102,6 +108,7 @@
   (add-hook 'before-save-hook 'tide-format-before-save))
 
 (setq
+ projectile-indexing-method 'alien
  projectile-project-search-path '("~/Projects/")
  org-log-done 'time
  org-superstar-headline-bullets-list '("⁖" "◉" "○" "✸" "✿")

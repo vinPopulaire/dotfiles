@@ -66,3 +66,5 @@
 
 ;; (package! copilot-chat
 ;;   :recipe (:host github :repo "copilot-emacs/copilot-chat" :files ("*.el" "dist")))
+
+(package! exec-path-from-shell)  ; For proper PATH handling
